@@ -1,0 +1,3024 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Dunia Kecil Untuk Yuni — Sebuah perjalanan penuh keikhlasan.</title>
+<style>
+  :root {
+    --bg-deep: #141226;
+    --bg-panel: #1f1b38;
+    --bg-panel-light: #2c264d;
+    --border-light: #efe8fa;
+    --border-accent: #f6b6d2;
+    --border-shadow: #0c0a18;
+    --text-main: #fffaf5;
+    --text-muted: #cfc6e6;
+    --accent-pink: #f6a9c8;
+    --accent-lavender: #c2b2f5;
+    --accent-blue: #9ad0fc;
+    --accent-gold: #ffe494;
+    --accent-mint: #a5ebd0;
+  }
+
+  * {
+    box-sizing: border-box;
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    background-color: var(--bg-deep);
+    color: var(--text-main);
+    font-family: "Courier New", Courier, "Lucida Console", monospace;
+    overflow: hidden;
+    overscroll-behavior: none;
+    touch-action: none;
+  }
+
+  #app {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    padding-left: env(safe-area-inset-left, 0px);
+    padding-right: env(safe-area-inset-right, 0px);
+    background: radial-gradient(circle at 50% 25%, #2b244f 0%, #141226 78%);
+  }
+
+  /* Viewport container for the cozy RPG world */
+  #game-stage {
+    position: relative;
+    flex: 1 1 auto;
+    width: 100%;
+    max-width: 960px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 10px 4px 10px;
+    min-height: 0;
+  }
+
+  #canvas-frame {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    max-width: calc((100dvh - 205px) * 1.35);
+    max-height: calc((100vw - 20px) / 1.35);
+    aspect-ratio: 27 / 20;
+    border: 3px solid var(--border-light);
+    box-shadow:
+      0 0 0 3px var(--border-shadow),
+      0 10px 28px rgba(0, 0, 0, 0.55),
+      inset 0 0 0 2px #6f619e;
+    background: #141129;
+    overflow: hidden;
+  }
+
+  @media (min-width: 769px) and (pointer: fine) {
+    #canvas-frame {
+      max-width: calc((100dvh - 140px) * 1.45);
+      max-height: calc((100vw - 28px) / 1.45);
+    }
+  }
+
+  canvas#game-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    cursor: pointer;
+  }
+
+  /* Top HUD Bar */
+  #hud-top {
+    position: absolute;
+    top: 6px;
+    left: 6px;
+    right: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 5px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .hud-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+    pointer-events: auto;
+  }
+
+  .pixel-box {
+    background: rgba(24, 20, 48, 0.9);
+    border: 2px solid var(--border-light);
+    box-shadow: 0 2px 0 var(--border-shadow);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 10.5px;
+    line-height: 1.25;
+    padding: 4px 7px;
+    border-radius: 2px;
+  }
+
+  @media (min-width: 769px) {
+    .pixel-box {
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+  }
+
+  button.pixel-btn {
+    background: rgba(39, 32, 74, 0.95);
+    border: 2px solid var(--border-light);
+    box-shadow: 0 2px 0 var(--border-shadow);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 10.5px;
+    padding: 5px 8px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: transform 0.08s ease, background 0.15s ease, border-color 0.15s ease;
+  }
+
+  @media (min-width: 769px) {
+    button.pixel-btn {
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+  }
+
+  button.pixel-btn:hover {
+    background: #3d3273;
+    border-color: var(--accent-pink);
+  }
+
+  button.pixel-btn:active {
+    transform: translateY(2px);
+    box-shadow: 0 0 0 var(--border-shadow);
+  }
+
+  #quest-tracker {
+    max-width: 255px;
+  }
+
+  @media (min-width: 600px) {
+    #quest-tracker {
+      max-width: 350px;
+    }
+  }
+
+  .quest-title {
+    color: var(--accent-pink);
+    font-weight: bold;
+    font-size: 10px;
+    letter-spacing: 0.4px;
+    text-transform: uppercase;
+  }
+
+  .quest-desc {
+    color: var(--text-main);
+    font-size: 10.5px;
+    margin-top: 2px;
+  }
+
+  .quest-sub {
+    color: var(--accent-mint);
+    font-size: 9.5px;
+    margin-top: 2px;
+  }
+
+  /* Toast notification */
+  #toast {
+    position: absolute;
+    top: 52px;
+    left: 50%;
+    transform: translateX(-50%) translateY(-10px);
+    background: rgba(24, 20, 48, 0.95);
+    border: 2px solid var(--accent-gold);
+    box-shadow: 0 3px 0 var(--border-shadow);
+    color: var(--accent-gold);
+    font-size: 11px;
+    padding: 5px 12px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease, transform 0.25s ease;
+    z-index: 20;
+    white-space: nowrap;
+  }
+
+  #toast.show {
+    opacity: 1;
+    transform: translateX(-50%) translateY(0);
+  }
+
+  /* Dialogue Box */
+  #dialogue-overlay {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    z-index: 30;
+    display: none;
+  }
+
+  #dialogue-overlay.active {
+    display: block;
+  }
+
+  .dialogue-panel {
+    background: rgba(20, 17, 42, 0.97);
+    border: 3px solid var(--border-light);
+    box-shadow:
+      0 0 0 3px var(--border-shadow),
+      inset 0 0 0 2px #665796;
+    padding: 9px 11px;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    cursor: pointer;
+  }
+
+  #dialogue-portrait-wrap {
+    flex: 0 0 auto;
+    width: 58px;
+    height: 58px;
+    border: 2px solid var(--accent-pink);
+    background: #2b244d;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 0 var(--border-shadow);
+  }
+
+  @media (min-width: 769px) {
+    #dialogue-portrait-wrap {
+      width: 76px;
+      height: 76px;
+    }
+  }
+
+  #dialogue-portrait-wrap.visible {
+    display: flex;
+  }
+
+  #portrait-canvas {
+    width: 100%;
+    height: 100%;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  .dialogue-content {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+
+  .dialogue-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 3px;
+    gap: 6px;
+  }
+
+  #dialogue-speaker {
+    color: var(--accent-pink);
+    font-weight: bold;
+    font-size: 11.5px;
+    letter-spacing: 0.4px;
+  }
+
+  .dialogue-controls-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 9.5px;
+    color: var(--text-muted);
+  }
+
+  #skip-anim-btn {
+    background: transparent;
+    border: 1px solid var(--accent-lavender);
+    color: var(--accent-lavender);
+    font-family: inherit;
+    font-size: 9.5px;
+    padding: 1px 6px;
+    cursor: pointer;
+  }
+
+  #skip-anim-btn:hover {
+    background: rgba(194, 178, 245, 0.2);
+  }
+
+  #dialogue-text {
+    color: var(--text-main);
+    font-size: 12px;
+    line-height: 1.42;
+    min-height: 34px;
+    white-space: pre-wrap;
+  }
+
+  @media (min-width: 769px) {
+    #dialogue-text {
+      font-size: 13.5px;
+      min-height: 40px;
+    }
+  }
+
+  .dialogue-next-indicator {
+    text-align: right;
+    font-size: 9.5px;
+    color: var(--accent-gold);
+    margin-top: 3px;
+  }
+
+  /* Letter Scene Overlay */
+  #letter-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 10, 24, 0.86);
+    z-index: 35;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+
+  #letter-overlay.active {
+    display: flex;
+  }
+
+  .letter-card {
+    position: relative;
+    width: 100%;
+    max-width: 620px;
+    max-height: 94%;
+    overflow-y: auto;
+    background: #231e42;
+    border: 3px solid var(--accent-pink);
+    box-shadow:
+      0 0 0 3px var(--border-shadow),
+      0 12px 28px rgba(0, 0, 0, 0.65);
+    padding: 12px 14px;
+  }
+
+  .letter-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-bottom: 2px dashed rgba(246, 169, 200, 0.35);
+    padding-bottom: 8px;
+    margin-bottom: 10px;
+  }
+
+  .letter-yuni-box {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  #letter-portrait-canvas {
+    width: 58px;
+    height: 58px;
+    border: 2px solid var(--accent-pink);
+    background: #322959;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    flex: 0 0 auto;
+  }
+
+  .letter-title {
+    color: var(--accent-pink);
+    font-size: 12.5px;
+    font-weight: bold;
+  }
+
+  .letter-subtitle {
+    color: var(--text-muted);
+    font-size: 9.5px;
+    margin-top: 2px;
+  }
+
+  .envelope-visual {
+    text-align: center;
+    padding: 16px 8px;
+    cursor: pointer;
+  }
+
+  .envelope-box {
+    display: inline-block;
+    background: #fff7eb;
+    color: #2b2140;
+    border: 3px solid var(--border-light);
+    box-shadow: 0 4px 0 var(--border-shadow);
+    padding: 14px 20px;
+    font-size: 12.5px;
+    font-weight: bold;
+    transition: transform 0.2s ease;
+  }
+
+  .envelope-box:hover {
+    transform: translateY(-2px);
+  }
+
+  .envelope-flap {
+    color: #c96b94;
+    font-size: 10.5px;
+    margin-bottom: 6px;
+  }
+
+  #letter-paper {
+    display: none;
+    background: #fdf7ee;
+    color: #261f3d;
+    border: 2px solid #e6d6c3;
+    box-shadow: inset 0 0 0 2px #f5e9da;
+    padding: 12px 14px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    white-space: pre-wrap;
+    cursor: pointer;
+  }
+
+  @media (min-width: 769px) {
+    #letter-paper {
+      font-size: 13.5px;
+      padding: 16px 20px;
+    }
+  }
+
+  #letter-paper.visible {
+    display: block;
+  }
+
+  .letter-actions {
+    margin-top: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 8px;
+  }
+
+  /* Opening Cinematic & Brief Beginner Tutorial Overlay */
+  #opening-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(14, 12, 28, 0.82);
+    z-index: 25;
+    display: none;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+    text-align: center;
+    overflow-y: auto;
+  }
+
+  #opening-overlay.active {
+    display: flex;
+  }
+
+  .opening-card {
+    max-width: 520px;
+    width: 100%;
+    max-height: 96%;
+    overflow-y: auto;
+    background: rgba(24, 20, 48, 0.96);
+    border: 3px solid var(--border-light);
+    box-shadow: 0 0 0 3px var(--border-shadow);
+    padding: 14px 16px;
+  }
+
+  .game-main-title {
+    color: var(--accent-pink);
+    font-size: 15.5px;
+    letter-spacing: 0.8px;
+    margin: 0 0 3px 0;
+    text-shadow: 0 2px 0 var(--border-shadow);
+  }
+
+  @media (min-width: 769px) {
+    .game-main-title {
+      font-size: 20px;
+    }
+  }
+
+  .game-sub-title {
+    color: var(--accent-lavender);
+    font-size: 11px;
+    font-style: italic;
+    margin: 0 0 10px 0;
+  }
+
+  #opening-line {
+    color: var(--text-main);
+    font-size: 12px;
+    line-height: 1.5;
+    min-height: 48px;
+    margin-bottom: 10px;
+    padding: 7px 9px;
+    background: rgba(16, 13, 34, 0.75);
+    border: 1px solid rgba(232, 223, 245, 0.25);
+  }
+
+  /* Visual Control Guide Box (Joystick + Interact Illustration) */
+  .tutorial-box {
+    background: rgba(34, 28, 66, 0.9);
+    border: 2px solid var(--accent-lavender);
+    padding: 9px 10px;
+    margin-bottom: 12px;
+    text-align: left;
+  }
+
+  .tutorial-visual-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 10px;
+    margin-bottom: 8px;
+  }
+
+  .tutorial-icon-card {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    font-size: 9.5px;
+    color: var(--accent-gold);
+  }
+
+  .tutorial-icon-canvas {
+    width: 48px;
+    height: 48px;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+  }
+
+  .tutorial-copy {
+    font-size: 11px;
+    line-height: 1.48;
+    color: var(--text-main);
+    white-space: pre-line;
+  }
+
+  .opening-btns {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 8px;
+  }
+
+  /* Pause / Collection / Memory Modal */
+  #modal-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(12, 10, 24, 0.86);
+    z-index: 40;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 12px;
+  }
+
+  #modal-overlay.active {
+    display: flex;
+  }
+
+  .modal-card {
+    width: 100%;
+    max-width: 560px;
+    max-height: 90%;
+    overflow-y: auto;
+    background: var(--bg-panel);
+    border: 3px solid var(--border-light);
+    box-shadow: 0 0 0 3px var(--border-shadow);
+    padding: 14px 16px;
+  }
+
+  .modal-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 2px solid rgba(232, 223, 245, 0.2);
+    padding-bottom: 8px;
+    margin-bottom: 12px;
+  }
+
+  .modal-title {
+    color: var(--accent-gold);
+    font-size: 14px;
+    font-weight: bold;
+  }
+
+  .modal-section {
+    margin-bottom: 14px;
+  }
+
+  .modal-label {
+    color: var(--accent-lavender);
+    font-size: 11px;
+    font-weight: bold;
+    margin-bottom: 6px;
+    text-transform: uppercase;
+  }
+
+  .item-chip-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .item-chip {
+    background: var(--bg-panel-light);
+    border: 1px solid rgba(232, 223, 245, 0.28);
+    padding: 7px 9px;
+    font-size: 11px;
+    line-height: 1.4;
+  }
+
+  .item-chip strong {
+    color: var(--accent-pink);
+  }
+
+  .memory-input {
+    width: 100%;
+    background: #141128;
+    border: 2px solid var(--border-light);
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 11px;
+    padding: 6px 8px;
+    margin-top: 4px;
+    user-select: text;
+    -webkit-user-select: text;
+  }
+
+  /* Ending Banner Overlay */
+  #ending-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(16, 14, 34, 0.8);
+    z-index: 36;
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+  }
+
+  #ending-overlay.active {
+    display: flex;
+  }
+
+  .ending-card {
+    max-width: 520px;
+    width: 100%;
+    background: rgba(24, 21, 48, 0.96);
+    border: 3px solid var(--accent-gold);
+    box-shadow: 0 0 0 3px var(--border-shadow);
+    padding: 16px 18px;
+    text-align: center;
+  }
+
+  .ending-text {
+    font-size: 12px;
+    line-height: 1.55;
+    color: var(--text-main);
+    margin-bottom: 12px;
+    white-space: pre-wrap;
+  }
+
+  @media (min-width: 769px) {
+    .ending-text {
+      font-size: 13.5px;
+    }
+  }
+
+  .ending-stamp {
+    color: var(--accent-pink);
+    font-size: 14.5px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 4px;
+  }
+
+  .ending-sig {
+    color: var(--accent-lavender);
+    font-size: 11.5px;
+    margin-bottom: 12px;
+  }
+
+  /* Portrait-Friendly Bottom Control Dock (Virtual Joystick + Large Interact Button) */
+  #control-dock {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 540px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 18px 12px 18px;
+    gap: 16px;
+    z-index: 15;
+    touch-action: none;
+  }
+
+  #joystick-zone {
+    position: relative;
+    width: 126px;
+    height: 126px;
+    flex: 0 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    touch-action: none;
+  }
+
+  #joystick-canvas {
+    width: 126px;
+    height: 126px;
+    display: block;
+    image-rendering: pixelated;
+    image-rendering: crisp-edges;
+    touch-action: none;
+  }
+
+  .action-dock {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #btn-interact {
+    width: 90px;
+    height: 90px;
+    border-radius: 50%;
+    background: linear-gradient(180deg, rgba(246, 169, 200, 0.34) 0%, rgba(194, 178, 245, 0.24) 100%);
+    border: 3px solid var(--border-light);
+    box-shadow:
+      0 0 0 3px var(--border-shadow),
+      0 4px 0 #5b4982;
+    color: var(--text-main);
+    font-family: inherit;
+    font-size: 11.5px;
+    font-weight: bold;
+    letter-spacing: 0.4px;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    touch-action: manipulation;
+  }
+
+  #btn-interact:active, #btn-interact.pressed {
+    background: var(--accent-pink);
+    color: #18132c;
+    transform: translateY(2px);
+    box-shadow: 0 0 0 3px var(--border-shadow);
+  }
+
+  .interact-symbol {
+    font-size: 16px;
+    line-height: 1;
+    color: var(--accent-gold);
+  }
+
+  #btn-interact:active .interact-symbol,
+  #btn-interact.pressed .interact-symbol {
+    color: #18132c;
+  }
+
+  .helper-caption {
+    font-size: 9.5px;
+    color: var(--text-muted);
+    text-align: center;
+    line-height: 1.3;
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="game-stage">
+    <div id="canvas-frame">
+      <canvas id="game-canvas" width="432" height="320"></canvas>
+
+      <!-- Top HUD -->
+      <div id="hud-top">
+        <div id="quest-tracker" class="pixel-box">
+          <div class="quest-title" id="quest-map-label">PADANG BERBINTANG</div>
+          <div class="quest-desc" id="quest-objective">Kutip 3 bintang di sepanjang laluan</div>
+          <div class="quest-sub" id="quest-progress">Langkah 1/5 • Bintang: 0/3</div>
+        </div>
+
+        <div class="hud-group">
+          <div class="pixel-box" id="hud-stars">★ 0/3</div>
+          <button class="pixel-btn" id="btn-bag" title="Koleksi & Refleksi">BEG</button>
+          <button class="pixel-btn" id="btn-sound" title="Hidup/Mati Bunyi">♪ HIDUP</button>
+          <button class="pixel-btn" id="btn-pause" title="Jeda / Simpan / Mula Semula">MENU</button>
+        </div>
+      </div>
+
+      <div id="toast"></div>
+
+      <!-- Opening Cinematic & Beginner Tutorial Overlay -->
+      <div id="opening-overlay">
+        <div class="opening-card">
+          <h1 class="game-main-title">DUNIA KECIL UNTUK YUNI</h1>
+          <div class="game-sub-title">“Sebuah perjalanan penuh keikhlasan.”</div>
+          <div id="opening-line"></div>
+
+          <div class="tutorial-box">
+            <div class="tutorial-visual-row">
+              <div class="tutorial-icon-card">
+                <canvas id="guide-joystick-canvas" class="tutorial-icon-canvas" width="32" height="32"></canvas>
+                <span>JOYSTICK</span>
+              </div>
+              <div class="tutorial-icon-card">
+                <canvas id="guide-interact-canvas" class="tutorial-icon-canvas" width="32" height="32"></canvas>
+                <span>INTERAKSI</span>
+              </div>
+            </div>
+            <div class="tutorial-copy">Gerakkan Adam menggunakan joystick.
+Dekati objek dan tekan butang interact untuk berinteraksi.
+
+Atau, jika objek boleh diklik, tekan sahaja objek tersebut.</div>
+          </div>
+
+          <div class="opening-btns">
+            <button class="pixel-btn" id="btn-next-opening">BARIS SETERUSNYA</button>
+            <button class="pixel-btn" id="btn-skip-tutorial">LANGKAU &amp; MAIN</button>
+            <button class="pixel-btn" id="btn-start-game">MULA</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pixel Dialogue Box -->
+      <div id="dialogue-overlay">
+        <div class="dialogue-panel" id="dialogue-panel">
+          <div id="dialogue-portrait-wrap">
+            <canvas id="portrait-canvas" width="32" height="32"></canvas>
+          </div>
+          <div class="dialogue-content">
+            <div class="dialogue-header">
+              <span id="dialogue-speaker">ADAM</span>
+              <div class="dialogue-controls-hint">
+                <button type="button" id="skip-anim-btn">LANGKAU</button>
+                <span>TAP / INTERAKSI</span>
+              </div>
+            </div>
+            <div id="dialogue-text"></div>
+            <div class="dialogue-next-indicator" id="dialogue-next-hint">▼ Teruskan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Letter Scene Modal -->
+      <div id="letter-overlay">
+        <div class="letter-card">
+          <div class="letter-top-row">
+            <div class="letter-yuni-box">
+              <canvas id="letter-portrait-canvas" width="32" height="32"></canvas>
+              <div>
+                <div class="letter-title">BILIK YANG TENANG — SEPULUH BARIS SURAT</div>
+                <div class="letter-subtitle">Cahaya bulan di tepi jendela • Ditulis dengan penuh perhatian</div>
+              </div>
+            </div>
+            <button class="pixel-btn" id="btn-letter-close">TUTUP</button>
+          </div>
+
+          <div id="envelope-stage" class="envelope-visual">
+            <div class="envelope-box" id="open-envelope-btn">
+              <div class="envelope-flap">✉ SAMPUL SURAT TERTUTUP UNTUK YUNI ✉</div>
+              <div>Tap sampul atau tekan Interact untuk buka</div>
+            </div>
+          </div>
+
+          <div id="letter-paper"></div>
+
+          <div class="letter-actions">
+            <button class="pixel-btn" id="btn-letter-finish">TUNJUK SURAT PENUH</button>
+            <button class="pixel-btn" id="btn-letter-garden" style="display:none;">JALAN KE TAMAN TENANG →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pause / Collection / Memory Modal -->
+      <div id="modal-overlay">
+        <div class="modal-card" id="modal-card-content"></div>
+      </div>
+
+      <!-- Final Garden Ending Overlay -->
+      <div id="ending-overlay">
+        <div class="ending-card">
+          <div class="ending-text" id="ending-dialogue-box"></div>
+          <div class="ending-stamp">DUNIA KECIL UNTUK YUNI</div>
+          <div class="ending-sig">Dibuat dengan keikhlasan — Adam.</div>
+          <div class="opening-btns">
+            <button class="pixel-btn" id="btn-ending-explore">BERJALAN BEBAS DI TAMAN</button>
+            <button class="pixel-btn" id="btn-ending-restart">MULA SEMULA PERJALANAN</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bottom-Left Virtual Joystick & Bottom-Right Large Interact Button -->
+  <div id="control-dock">
+    <div id="joystick-zone" aria-label="Joystick Maya">
+      <canvas id="joystick-canvas" width="84" height="84"></canvas>
+    </div>
+
+    <div class="action-dock">
+      <button type="button" id="btn-interact" aria-label="Interact">
+        <span class="interact-symbol">✦</span>
+        <span>Interact</span>
+      </button>
+      <div class="helper-caption">Seret joystick • Tap objek<br/>WASD / Anak Panah • E / Space</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  "use strict";
+
+  // =========================================================================
+  // 1. PROCEDURAL WEB AUDIO SOUND ENGINE (SAFE FALLBACK IF UNAVAILABLE)
+  // =========================================================================
+  class SoundEngine {
+    constructor() {
+      this.ctx = null;
+      this.enabled = true;
+      this.rainGain = null;
+      this.musicTimer = null;
+      this.initialized = false;
+    }
+
+    init() {
+      if (this.initialized) {
+        if (this.ctx && this.ctx.state === "suspended" && this.enabled) {
+          this.ctx.resume().catch(() => {});
+        }
+        return;
+      }
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        this.ctx = new AudioCtx();
+        this.initialized = true;
+        this._setupRainAmbience();
+        this._startAmbientMusic();
+        if (!this.enabled) {
+          this.setEnabled(false);
+        }
+      } catch (e) {
+        this.initialized = false;
+      }
+    }
+
+    _setupRainAmbience() {
+      if (!this.ctx) return;
+      try {
+        const bufferSize = this.ctx.sampleRate * 2;
+        const buffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.03 * white) / 1.03;
+          lastOut = data[i];
+          data[i] *= 0.25;
+        }
+
+        const noise = this.ctx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+
+        const filter = this.ctx.createBiquadFilter();
+        filter.type = "bandpass";
+        filter.frequency.value = 920;
+        filter.Q.value = 0.6;
+
+        this.rainGain = this.ctx.createGain();
+        this.rainGain.gain.value = 0.0;
+
+        noise.connect(filter);
+        filter.connect(this.rainGain);
+        this.rainGain.connect(this.ctx.destination);
+        noise.start();
+      } catch (e) {}
+    }
+
+    setRainActive(isRain) {
+      if (!this.rainGain || !this.ctx) return;
+      const target = (this.enabled && isRain) ? 0.12 : 0.0;
+      try {
+        this.rainGain.gain.setTargetAtTime(target, this.ctx.currentTime, 0.4);
+      } catch (e) {}
+    }
+
+    _startAmbientMusic() {
+      const notes = [261.63, 329.63, 392.00, 440.00, 523.25, 440.00, 392.00, 329.63];
+      let step = 0;
+      this.musicTimer = setInterval(() => {
+        if (!this.enabled || !this.ctx || this.ctx.state !== "running") return;
+        try {
+          const freq = notes[step % notes.length];
+          step++;
+          const now = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, now);
+
+          gain.gain.setValueAtTime(0.0001, now);
+          gain.gain.linearRampToValueAtTime(0.02, now + 0.12);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 1.15);
+
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 1.2);
+        } catch (e) {}
+      }, 720);
+    }
+
+    playStep() {
+      if (!this.enabled || !this.ctx || this.ctx.state !== "running") return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(105 + Math.random() * 20, now);
+        osc.frequency.exponentialRampToValueAtTime(52, now + 0.05);
+
+        gain.gain.setValueAtTime(0.03, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
+
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.06);
+      } catch (e) {}
+    }
+
+    playStar() {
+      if (!this.enabled || !this.ctx || this.ctx.state !== "running") return;
+      try {
+        const freqs = [587.33, 783.99, 987.77, 1174.66];
+        freqs.forEach((f, idx) => {
+          const now = this.ctx.currentTime + idx * 0.065;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(f, now);
+          gain.gain.setValueAtTime(0.048, now);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.35);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.36);
+        });
+      } catch (e) {}
+    }
+
+    playInteract() {
+      if (!this.enabled || !this.ctx || this.ctx.state !== "running") return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(440, now);
+        osc.frequency.setValueAtTime(587.33, now + 0.06);
+        gain.gain.setValueAtTime(0.042, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.16);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.17);
+      } catch (e) {}
+    }
+
+    playTransition() {
+      if (!this.enabled || !this.ctx || this.ctx.state !== "running") return;
+      try {
+        const now = this.ctx.currentTime;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(293.66, now);
+        osc.frequency.exponentialRampToValueAtTime(440, now + 0.28);
+        gain.gain.setValueAtTime(0.048, now);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.34);
+      } catch (e) {}
+    }
+
+    setEnabled(val) {
+      this.enabled = !!val;
+      if (this.enabled) {
+        this.init();
+        if (this.ctx && this.ctx.state === "suspended") {
+          this.ctx.resume().catch(() => {});
+        }
+      } else if (this.rainGain && this.ctx) {
+        try {
+          this.rainGain.gain.setTargetAtTime(0.0, this.ctx.currentTime, 0.15);
+        } catch (e) {}
+      }
+      updateSoundButtonUI();
+    }
+  }
+
+  const sound = new SoundEngine();
+
+  // =========================================================================
+  // 2. PIXEL ART SPRITE, PORTRAIT & TUTORIAL ICON RENDERER
+  // =========================================================================
+  const customAssets = {
+    portraitImg: null,
+    spriteImg: null
+  };
+
+  function tryLoadOptionalExternalAssets() {
+    const pImg = new Image();
+    pImg.onload = () => {
+      customAssets.portraitImg = pImg;
+      renderPortraits();
+    };
+    pImg.src = "assets/yuni_portrait.png";
+
+    const sImg = new Image();
+    sImg.onload = () => {
+      customAssets.spriteImg = sImg;
+    };
+    sImg.src = "assets/yuni_sprite.png";
+  }
+
+  function drawYuniPortrait(targetCanvas) {
+    if (!targetCanvas) return;
+    const ctx = targetCanvas.getContext("2d");
+    const w = targetCanvas.width;
+    const h = targetCanvas.height;
+    ctx.imageSmoothingEnabled = false;
+    ctx.clearRect(0, 0, w, h);
+
+    if (customAssets.portraitImg) {
+      ctx.drawImage(customAssets.portraitImg, 0, 0, w, h);
+      return;
+    }
+
+    const ps = w / 32;
+    const px = (x, y, color, cw = 1, ch = 1) => {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.floor(x * ps), Math.floor(y * ps), Math.ceil(cw * ps), Math.ceil(ch * ps));
+    };
+
+    px(0, 0, "#2b234d", 32, 32);
+    px(0, 0, "#3b3066", 32, 10);
+    px(4, 4, "#ffe494", 1, 1);
+    px(26, 6, "#f6a9c8", 1, 1);
+    px(24, 14, "#9ad0fc", 1, 1);
+
+    px(8, 5, "#dcd3e8", 16, 3);
+    px(6, 7, "#efe8f5", 20, 4);
+    px(5, 10, "#dfd5eb", 22, 9);
+    px(6, 18, "#cfc2df", 20, 4);
+    px(10, 17, "#f7f1e8", 12, 8);
+    px(9, 20, "#e6d9ec", 14, 6);
+    px(11, 24, "#d7c7e0", 10, 4);
+
+    px(10, 10, "#f5cba7", 12, 8);
+    px(11, 18, "#f5cba7", 10, 2);
+    px(11, 15, "#f39eb6", 2, 1);
+    px(19, 15, "#f39eb6", 2, 1);
+
+    px(11, 12, "#5c4338", 3, 1);
+    px(18, 12, "#5c4338", 3, 1);
+    px(12, 14, "#2c1e26", 2, 2);
+    px(18, 14, "#2c1e26", 2, 2);
+    px(12, 14, "#ffffff", 1, 1);
+    px(18, 14, "#ffffff", 1, 1);
+
+    px(14, 17, "#d97a8c", 4, 1);
+    px(13, 16, "#e58e9e", 1, 1);
+    px(18, 16, "#e58e9e", 1, 1);
+
+    px(5, 25, "#7b96d4", 22, 7);
+    px(4, 26, "#8fa8e3", 4, 5);
+    px(24, 26, "#8fa8e3", 4, 5);
+    px(12, 25, "#a5bbf0", 8, 3);
+  }
+
+  function drawAdamSprite(ctx, x, y, dir, walkFrame, scale = 1) {
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    const bob = (walkFrame % 2 === 1) ? -1 : 0;
+    const ox = Math.round(x - 8 * scale);
+    const oy = Math.round(y - 16 * scale + bob * scale);
+
+    const p = (gx, gy, col, gw = 1, gh = 1) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(ox + gx * scale, oy + gy * scale, gw * scale, gh * scale);
+    };
+
+    ctx.fillStyle = "rgba(10, 8, 22, 0.42)";
+    ctx.fillRect(Math.round(x - 6 * scale), Math.round(y - 1 * scale), 12 * scale, 3 * scale);
+
+    p(4, 1, "#2a2444", 8, 3);
+    p(3, 3, "#2a2444", 10, 2);
+    p(5, 1, "#625794", 4, 1);
+    p(4, 4, "#f2c6a0", 8, 5);
+
+    if (dir === "down") {
+      p(5, 6, "#1f1930", 1, 2);
+      p(10, 6, "#1f1930", 1, 2);
+      p(5, 6, "#ffffff", 1, 1);
+      p(10, 6, "#ffffff", 1, 1);
+    } else if (dir === "up") {
+      p(4, 4, "#2a2444", 8, 5);
+      p(5, 5, "#453c6e", 6, 3);
+    } else if (dir === "left") {
+      p(4, 4, "#2a2444", 4, 5);
+      p(5, 6, "#1f1930", 1, 2);
+      p(5, 6, "#ffffff", 1, 1);
+    } else if (dir === "right") {
+      p(8, 4, "#2a2444", 4, 5);
+      p(10, 6, "#1f1930", 1, 2);
+      p(10, 6, "#ffffff", 1, 1);
+    }
+
+    p(4, 9, "#7ea3e0", 8, 5);
+    p(3, 10, "#6b8ec9", 2, 4);
+    p(11, 10, "#6b8ec9", 2, 4);
+    p(7, 9, "#e8dff5", 2, 5);
+
+    const leftLegY = walkFrame === 1 ? 13 : (walkFrame === 3 ? 15 : 14);
+    const rightLegY = walkFrame === 3 ? 13 : (walkFrame === 1 ? 15 : 14);
+    p(5, leftLegY, "#332c52", 2, 3);
+    p(9, rightLegY, "#332c52", 2, 3);
+    p(5, leftLegY + 2, "#d99b82", 2, 1);
+    p(9, rightLegY + 2, "#d99b82", 2, 1);
+
+    ctx.restore();
+  }
+
+  function drawYuniSprite(ctx, x, y, dir, animTick, scale = 1) {
+    if (customAssets.spriteImg) {
+      ctx.save();
+      ctx.imageSmoothingEnabled = false;
+      ctx.drawImage(
+        customAssets.spriteImg,
+        Math.round(x - 8 * scale),
+        Math.round(y - 16 * scale),
+        16 * scale,
+        16 * scale
+      );
+      ctx.restore();
+      return;
+    }
+
+    ctx.save();
+    ctx.imageSmoothingEnabled = false;
+    const idleFloat = Math.sin(animTick * 0.08) > 0.4 ? -1 : 0;
+    const ox = Math.round(x - 8 * scale);
+    const oy = Math.round(y - 16 * scale + idleFloat * scale);
+
+    const p = (gx, gy, col, gw = 1, gh = 1) => {
+      ctx.fillStyle = col;
+      ctx.fillRect(ox + gx * scale, oy + gy * scale, gw * scale, gh * scale);
+    };
+
+    ctx.fillStyle = "rgba(10, 8, 22, 0.38)";
+    ctx.fillRect(Math.round(x - 6 * scale), Math.round(y - 1 * scale), 12 * scale, 3 * scale);
+
+    p(4, 1, "#e8dff5", 8, 3);
+    p(3, 3, "#f5effa", 10, 5);
+    p(4, 8, "#dfd3eb", 8, 2);
+    p(5, 4, "#f5cba7", 6, 4);
+
+    if (dir !== "up") {
+      p(6, 6, "#2c1e26", 1, 1);
+      p(9, 6, "#2c1e26", 1, 1);
+      p(5, 7, "#f39eb6", 1, 1);
+      p(10, 7, "#f39eb6", 1, 1);
+    }
+
+    p(4, 9, "#89a4e6", 8, 3);
+    p(3, 12, "#d8c8f0", 10, 3);
+    p(5, 15, "#f5cba7", 2, 2);
+    p(9, 15, "#f5cba7", 2, 2);
+
+    ctx.restore();
+  }
+
+  function renderTutorialIcons() {
+    const jCan = document.getElementById("guide-joystick-canvas");
+    if (jCan) {
+      const jCtx = jCan.getContext("2d");
+      jCtx.imageSmoothingEnabled = false;
+      jCtx.clearRect(0, 0, 32, 32);
+      jCtx.fillStyle = "#453b73";
+      jCtx.fillRect(4, 4, 24, 24);
+      jCtx.fillStyle = "#c2b2f5";
+      jCtx.fillRect(6, 4, 20, 2);
+      jCtx.fillRect(6, 26, 20, 2);
+      jCtx.fillRect(4, 6, 2, 20);
+      jCtx.fillRect(26, 6, 2, 20);
+      jCtx.fillStyle = "#ffe494";
+      jCtx.fillRect(15, 6, 2, 3);
+      jCtx.fillRect(15, 23, 2, 3);
+      jCtx.fillRect(6, 15, 3, 2);
+      jCtx.fillRect(23, 15, 3, 2);
+      jCtx.fillStyle = "#f6a9c8";
+      jCtx.fillRect(15, 11, 8, 8);
+      jCtx.fillStyle = "#fffaf5";
+      jCtx.fillRect(17, 13, 3, 3);
+    }
+
+    const iCan = document.getElementById("guide-interact-canvas");
+    if (iCan) {
+      const iCtx = iCan.getContext("2d");
+      iCtx.imageSmoothingEnabled = false;
+      iCtx.clearRect(0, 0, 32, 32);
+      iCtx.fillStyle = "#4a3363";
+      iCtx.fillRect(5, 5, 22, 22);
+      iCtx.fillStyle = "#f6a9c8";
+      iCtx.fillRect(7, 5, 18, 2);
+      iCtx.fillRect(7, 25, 18, 2);
+      iCtx.fillRect(5, 7, 2, 18);
+      iCtx.fillRect(25, 7, 2, 18);
+      iCtx.fillStyle = "#ffe494";
+      iCtx.fillRect(15, 9, 2, 14);
+      iCtx.fillRect(9, 15, 14, 2);
+      iCtx.fillRect(12, 12, 8, 8);
+      iCtx.fillStyle = "#fffaf5";
+      iCtx.fillRect(15, 15, 2, 2);
+    }
+  }
+
+  function renderPortraits() {
+    drawYuniPortrait(document.getElementById("portrait-canvas"));
+    drawYuniPortrait(document.getElementById("letter-portrait-canvas"));
+  }
+
+  // =========================================================================
+  // 3. BAHASA MELAYU DIALOGUES, LETTER & COMPACT MAPS
+  // =========================================================================
+  const OPENING_LINES = [
+    "Kadangkala, kita menuturkan sesuatu tanpa cukup memikirkan bagaimana rasanya kepada orang lain.",
+    "Ada sesuatu yang ingin saya luahkan dengan lebih berhati-hati.",
+    "Mungkin saya boleh bermula dengan cuba memahaminya dengan lebih baik."
+  ];
+
+  const LETTER_TEXT = `Yuni,
+
+Saya minta maaf atas apa yang saya katakan tempoh hari. Memang saya bergurau, tetapi saya faham bahawa sekadar berniat bergurau tidak bermakna ia tidak boleh melukakan hati awak.
+
+Saya rasa saya terlalu selesa dengan cara saya bergurau, dan saya tidak berhenti untuk memikirkan bagaimana kata-kata saya kedengaran kepada awak. Itu silap saya.
+
+Saya tidak mahu menjadikan niat saya sebagai alasan. Saya sepatutnya lebih bertimbang rasa dan berhati-hati dengan kata-kata saya.
+
+Saya minta maaf kerana membuat awak berasa begitu. Awak layak menerima layanan yang lebih baik daripada saya pada waktu itu.
+
+Saya akan cuba menjadi lebih baik, bukan sekadar melalui kata-kata, tetapi melalui cara saya melayan awak selepas ini.
+
+Awak tidak perlu membalasnya dengan segera, dan awak juga tidak perlu memaafkan saya hanya kerana saya membuat permainan ini.
+
+Saya cuma ingin memohon maaf dengan setulus hati.
+
+— Adam`;
+
+  const FINAL_GARDEN_DIALOGUE =
+    "Ada perkara yang tidak dapat diperbetulkan dalam sekelip mata.\n\n" +
+    "Tetapi kesilapan boleh mengajar kita untuk berbuat lebih baik.\n\n" +
+    "Saya harap apa yang saya pelajari akan kelihatan pada perbuatan saya, bukan hanya pada kata-kata.\n\n" +
+    "Terima kasih kerana sudi singgah ke dunia kecil ini.";
+
+  function createMaps() {
+    return {
+      meadow: {
+        id: "meadow",
+        name: "PADANG BERBINTANG",
+        ambient: "night",
+        rain: false,
+        spawn: { x: 56, y: 168 },
+        solidRects: [
+          { x: 0, y: 0, w: 432, h: 30 },
+          { x: 0, y: 292, w: 432, h: 28 },
+          { x: 0, y: 0, w: 24, h: 320 },
+          { x: 408, y: 0, w: 24, h: 320 },
+          { x: 92, y: 214, w: 72, h: 46 },
+          { x: 64, y: 44, w: 30, h: 26 },
+          { x: 320, y: 46, w: 32, h: 26 },
+          { x: 184, y: 122, w: 16, h: 16 }
+        ],
+        interactables: [
+          {
+            id: "star_1",
+            kind: "star",
+            x: 118,
+            y: 106,
+            label: "Bintang Refleksi I",
+            speaker: "BINTANG REFLEKSI (1/3)",
+            portrait: false,
+            text: "Saya tahu saya sedang bergurau, tetapi saya faham bahawa apa yang saya niatkan dan apa yang awak rasakan tidak semestinya sama."
+          },
+          {
+            id: "star_2",
+            kind: "star",
+            x: 226,
+            y: 224,
+            label: "Bintang Refleksi II",
+            speaker: "BINTANG REFLEKSI (2/3)",
+            portrait: false,
+            text: "Saya sudah terbiasa bergurau begitu dengan orang lain. Tetapi saya sepatutnya faham bahawa setiap orang mempunyai batasan dan perasaan yang berbeza."
+          },
+          {
+            id: "star_3",
+            kind: "star",
+            x: 344,
+            y: 152,
+            label: "Bintang Refleksi III",
+            speaker: "BINTANG REFLEKSI (3/3)",
+            portrait: false,
+            text: "Saya sepatutnya lebih berhati-hati dengan kata-kata saya. Saya minta maaf."
+          },
+          {
+            id: "meadow_sign",
+            kind: "sign",
+            x: 192,
+            y: 130,
+            label: "Papan Tanda Padang",
+            speaker: "PAPAN TANDA KAYU",
+            portrait: false,
+            text: "Kutip 3 bintang yang bercahaya di padang ini, kemudian berjalan ke kanan menuju ke Hutan Yang Tenang."
+          },
+          {
+            id: "meadow_portal",
+            kind: "portal",
+            x: 392,
+            y: 146,
+            w: 24,
+            h: 48,
+            targetMap: "forest",
+            targetPos: { x: 44, y: 166 },
+            requiresStars: 3,
+            label: "Laluan ke Hutan Yang Tenang"
+          }
+        ]
+      },
+
+      forest: {
+        id: "forest",
+        name: "HUTAN YANG TENANG",
+        ambient: "forest",
+        rain: true,
+        spawn: { x: 44, y: 166 },
+        solidRects: [
+          { x: 0, y: 0, w: 432, h: 30 },
+          { x: 0, y: 292, w: 432, h: 28 },
+          { x: 0, y: 0, w: 24, h: 320 },
+          { x: 408, y: 0, w: 24, h: 320 },
+          { x: 204, y: 30, w: 22, h: 114 },
+          { x: 204, y: 186, w: 22, h: 106 },
+          { x: 84, y: 52, w: 30, h: 26 },
+          { x: 304, y: 54, w: 30, h: 26 },
+          { x: 308, y: 224, w: 30, h: 26 }
+        ],
+        interactables: [
+          {
+            id: "obj_mirror",
+            kind: "forest_obj",
+            x: 118,
+            y: 122,
+            label: "Cermin Perak",
+            speaker: "CERMIN ITU",
+            portrait: true,
+            text: "Melihat niat sendiri sahaja tidak mencukupi. Saya perlu melihat kesan perbuatan saya juga."
+          },
+          {
+            id: "obj_lantern",
+            kind: "forest_obj",
+            x: 215,
+            y: 158,
+            label: "Lentera Hangat",
+            speaker: "LENTERA ITU",
+            portrait: false,
+            text: "Saya tidak mahu menjadikan rasa selesa atau sudah biasa sebagai alasan untuk kata-kata yang kurang cermat."
+          },
+          {
+            id: "obj_flower",
+            kind: "forest_obj",
+            x: 332,
+            y: 154,
+            label: "Bunga Bercahaya",
+            speaker: "BUNGA ITU",
+            portrait: true,
+            text: "Permohonan maaf paling bermakna apabila ia mengubah cara saya bertindak pada masa hadapan."
+          },
+          {
+            id: "forest_portal",
+            kind: "portal",
+            x: 392,
+            y: 146,
+            w: 24,
+            h: 48,
+            targetMap: "town",
+            targetPos: { x: 44, y: 170 },
+            requiresForestObjs: 3,
+            label: "Laluan ke Pekan Kecil"
+          }
+        ]
+      },
+
+      town: {
+        id: "town",
+        name: "PEKAN KECIL",
+        ambient: "twilight",
+        rain: false,
+        spawn: { x: 44, y: 170 },
+        solidRects: [
+          { x: 0, y: 0, w: 432, h: 30 },
+          { x: 0, y: 292, w: 432, h: 28 },
+          { x: 0, y: 0, w: 24, h: 320 },
+          { x: 408, y: 0, w: 24, h: 320 },
+          { x: 76, y: 52, w: 84, h: 58 },
+          { x: 186, y: 52, w: 84, h: 58 },
+          { x: 296, y: 54, w: 84, h: 54 },
+          { x: 154, y: 216, w: 46, h: 16 },
+          { x: 120, y: 136, w: 12, h: 16 },
+          { x: 280, y: 136, w: 12, h: 16 }
+        ],
+        interactables: [
+          {
+            id: "town_shopkeeper",
+            kind: "npc",
+            x: 228,
+            y: 126,
+            label: "Penjaga Kedai",
+            speaker: "PENJAGA KEDAI",
+            portrait: false,
+            text: "Kadangkala perkara yang paling bermakna ialah perkara yang kita belajar untuk lakukan dengan cara yang lebih baik."
+          },
+          {
+            id: "town_bench",
+            kind: "bench",
+            x: 176,
+            y: 220,
+            label: "Bangku Pekan",
+            speaker: "BERHENTI SEBENTAR DI BANGKU",
+            portrait: true,
+            text: "Duduk diam seketika membantu menenangkan fikiran. Mendengar dengan teliti memerlukan kesabaran dan keprihatinan."
+          },
+          {
+            id: "town_cafe",
+            kind: "prop",
+            x: 118,
+            y: 112,
+            label: "Kafe Nyaman",
+            speaker: "KAFE NYAMAN",
+            portrait: false,
+            text: "Cahaya hangat menyinari tingkap dengan lembut. Peringatan lembut agar bertutur dengan hemah, bukan tergesa-gesa."
+          },
+          {
+            id: "town_bookshop",
+            kind: "prop",
+            x: 228,
+            y: 112,
+            label: "Kedai Buku Kecil",
+            speaker: "KEDAI BUKU KECIL",
+            portrait: false,
+            text: "Helaian penuh kisah—setiap satunya dibentuk oleh pilihan seseorang selepas satu bab berlalu."
+          },
+          {
+            id: "town_garden_patch",
+            kind: "memory_slot",
+            x: 338,
+            y: 110,
+            label: "Taman Mini Pekan",
+            speaker: "TAMAN MINI",
+            portrait: true,
+            text: "Petak kecil bunga pastel dan lavender. Awak juga boleh menulis nota refleksi peribadi di dalam BEG."
+          },
+          {
+            id: "town_portal",
+            kind: "portal",
+            x: 392,
+            y: 152,
+            w: 24,
+            h: 46,
+            targetMap: "room",
+            targetPos: { x: 56, y: 204 },
+            label: "Pintu ke Bilik Yang Tenang"
+          }
+        ]
+      },
+
+      room: {
+        id: "room",
+        name: "BILIK YANG TENANG",
+        ambient: "moonroom",
+        rain: false,
+        spawn: { x: 56, y: 204 },
+        solidRects: [
+          { x: 0, y: 0, w: 432, h: 46 },
+          { x: 0, y: 286, w: 432, h: 34 },
+          { x: 0, y: 0, w: 26, h: 320 },
+          { x: 406, y: 0, w: 26, h: 320 },
+          { x: 176, y: 126, w: 92, h: 34 }
+        ],
+        interactables: [
+          {
+            id: "room_window",
+            kind: "prop",
+            x: 108,
+            y: 48,
+            label: "Jendela Cahaya Bulan",
+            speaker: "DI TEPI JENDELA",
+            portrait: true,
+            text: "Cahaya bulan menyinari malam yang sunyi. Ruang yang tenang untuk berkata jujur dan berterus terang."
+          },
+          {
+            id: "room_flower",
+            kind: "prop",
+            x: 192,
+            y: 122,
+            label: "Bunga di Meja",
+            speaker: "SEKUNTUM BUNGA",
+            portrait: false,
+            text: "Sekuntum bunga pastel diletakkan di tepi meja."
+          },
+          {
+            id: "room_letter",
+            kind: "letter",
+            x: 230,
+            y: 132,
+            label: "Surat Tertutup",
+            speaker: "SURAT UNTUK YUNI",
+            portrait: true,
+            text: "OPEN_LETTER"
+          },
+          {
+            id: "room_portal",
+            kind: "portal",
+            x: 386,
+            y: 174,
+            w: 24,
+            h: 50,
+            targetMap: "garden",
+            targetPos: { x: 52, y: 176 },
+            label: "Pintu ke Taman Yang Tenang"
+          }
+        ]
+      },
+
+      garden: {
+        id: "garden",
+        name: "TAMAN YANG TENANG",
+        ambient: "dawn",
+        rain: false,
+        spawn: { x: 52, y: 176 },
+        solidRects: [
+          { x: 0, y: 0, w: 432, h: 30 },
+          { x: 0, y: 292, w: 432, h: 28 },
+          { x: 0, y: 0, w: 24, h: 320 },
+          { x: 408, y: 0, w: 24, h: 320 },
+          { x: 246, y: 152, w: 80, h: 52 },
+          { x: 136, y: 118, w: 44, h: 16 }
+        ],
+        interactables: [
+          {
+            id: "garden_bench",
+            kind: "final_message",
+            x: 158,
+            y: 122,
+            label: "Bangku Taman Fajar",
+            speaker: "TAMAN YANG TENANG",
+            portrait: true,
+            text: "FINAL_ENDING"
+          },
+          {
+            id: "garden_cat",
+            kind: "cat",
+            x: 196,
+            y: 184,
+            label: "Anak Kucing Taman",
+            speaker: "ANAK KUCING",
+            portrait: false,
+            text: "Mrrp~ Anak kucing itu berdengkur perlahan di bawah cahaya fajar yang lembut."
+          },
+          {
+            id: "garden_star_a",
+            kind: "garden_star",
+            x: 108,
+            y: 230,
+            label: "Bintang Fajar",
+            speaker: "BINTANG FAJAR",
+            portrait: false,
+            text: "Walaupun malam bertukar menjadi fajar yang lembut, kebaikan tetap menjadi cahaya yang tenang."
+          },
+          {
+            id: "garden_star_b",
+            kind: "garden_star",
+            x: 356,
+            y: 96,
+            label: "Bintang Pagi",
+            speaker: "BINTANG PAGI",
+            portrait: false,
+            text: "Kematangan tumbuh secara perlahan, satu pilihan yang penuh pertimbangan pada satu masa."
+          }
+        ]
+      }
+    };
+  }
+
+  // =========================================================================
+  // 4. GAME STATE & LOCAL STORAGE SAVE / LOAD
+  // =========================================================================
+  const SAVE_KEY = "little_world_for_yuni_save_ms_v1";
+
+  const defaultState = () => ({
+    openingDone: false,
+    openingIndex: 0,
+    mapId: "meadow",
+    player: {
+      x: 56,
+      y: 168,
+      dir: "down",
+      walkFrame: 0,
+      stepDist: 0
+    },
+    collectedStars: [],
+    foundForestObjs: [],
+    visitedTownItems: [],
+    letterOpened: false,
+    endingShown: false,
+    customMemory: "",
+    cat: { x: 196, y: 184, vx: 0.22, vy: 0.1, timer: 0 }
+  });
+
+  let state = defaultState();
+  let maps = createMaps();
+
+  function saveGame() {
+    try {
+      const payload = {
+        openingDone: state.openingDone,
+        mapId: state.mapId,
+        player: state.player,
+        collectedStars: state.collectedStars,
+        foundForestObjs: state.foundForestObjs,
+        visitedTownItems: state.visitedTownItems,
+        letterOpened: state.letterOpened,
+        endingShown: state.endingShown,
+        customMemory: state.customMemory
+      };
+      localStorage.setItem(SAVE_KEY, JSON.stringify(payload));
+      showToast("Progres disimpan ke browser");
+    } catch (e) {
+      showToast("Storan tidak tersedia pada browser ini");
+    }
+  }
+
+  function loadGame() {
+    try {
+      const raw = localStorage.getItem(SAVE_KEY);
+      if (!raw) return false;
+      const parsed = JSON.parse(raw);
+      state = {
+        ...defaultState(),
+        ...parsed,
+        player: { ...defaultState().player, ...(parsed.player || {}) },
+        cat: defaultState().cat
+      };
+      if (!maps[state.mapId]) state.mapId = "meadow";
+      return true;
+    } catch (e) {
+      return false;
+    }
+  }
+
+  function restartGame() {
+    try {
+      localStorage.removeItem(SAVE_KEY);
+    } catch (e) {}
+    state = defaultState();
+    maps = createMaps();
+    resetJoystickState();
+    closeAllOverlays();
+    showOpeningOverlay();
+    updateHUD();
+    showToast("Perjalanan baharu dimulakan");
+  }
+
+  // =========================================================================
+  // 5. PARTICLES & PIXEL-ART WORLD RENDERING (432 x 320)
+  // =========================================================================
+  const particles = [];
+  for (let i = 0; i < 42; i++) {
+    particles.push({
+      x: Math.random() * 432,
+      y: Math.random() * 320,
+      vx: (Math.random() - 0.5) * 0.22,
+      vy: 0.22 + Math.random() * 0.45,
+      size: Math.random() < 0.35 ? 2 : 1,
+      phase: Math.random() * Math.PI * 2
+    });
+  }
+
+  function updateAndDrawParticles(ctx, map, tick) {
+    for (const pt of particles) {
+      if (map.rain) {
+        pt.x -= 0.65;
+        pt.y += 3.0;
+        if (pt.y > 320) {
+          pt.y = -6;
+          pt.x = Math.random() * 470;
+        }
+        if (pt.x < 0) pt.x += 470;
+        ctx.fillStyle = "rgba(180, 220, 255, 0.52)";
+        ctx.fillRect(Math.round(pt.x), Math.round(pt.y), 1, 5);
+      } else if (map.ambient === "dawn") {
+        pt.x += Math.sin(tick * 0.02 + pt.phase) * 0.22;
+        pt.y -= 0.2;
+        if (pt.y < -4) pt.y = 324;
+        ctx.fillStyle = "rgba(255, 228, 160, 0.65)";
+        ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+      } else {
+        pt.x += Math.sin(tick * 0.015 + pt.phase) * 0.14;
+        pt.y += pt.vy * 0.42;
+        if (pt.y > 320) {
+          pt.y = -4;
+          pt.x = Math.random() * 432;
+        }
+        const twinkle = 0.45 + 0.55 * Math.abs(Math.sin(tick * 0.04 + pt.phase));
+        ctx.fillStyle = `rgba(255, 234, 170, ${twinkle.toFixed(2)})`;
+        ctx.fillRect(Math.round(pt.x), Math.round(pt.y), pt.size, pt.size);
+      }
+    }
+  }
+
+  const canvas = document.getElementById("game-canvas");
+  const ctx = canvas.getContext("2d");
+
+  function drawPixelTree(x, y, style = "meadow") {
+    ctx.imageSmoothingEnabled = false;
+    ctx.fillStyle = "#593b3b";
+    ctx.fillRect(x + 11, y + 18, 8, 10);
+    const c1 = style === "forest" ? "#395e7a" : "#6c63a8";
+    const c2 = style === "forest" ? "#54879e" : "#9685d6";
+    const c3 = style === "forest" ? "#89c4d4" : "#f4b8d0";
+    ctx.fillStyle = c1;
+    ctx.fillRect(x + 3, y + 7, 24, 13);
+    ctx.fillStyle = c2;
+    ctx.fillRect(x + 5, y + 2, 20, 11);
+    ctx.fillStyle = c3;
+    ctx.fillRect(x + 9, y + 4, 6, 4);
+  }
+
+  function drawStarItem(x, y, collected, tick) {
+    if (collected) return;
+    const bob = Math.round(Math.sin(tick * 0.08 + x) * 2);
+    const sx = x - 6;
+    const sy = y - 11 + bob;
+
+    ctx.fillStyle = "rgba(255, 228, 148, 0.26)";
+    ctx.fillRect(sx - 3, sy - 3, 18, 18);
+
+    ctx.fillStyle = "#ffe494";
+    ctx.fillRect(sx + 5, sy, 2, 12);
+    ctx.fillRect(sx, sy + 5, 12, 2);
+    ctx.fillRect(sx + 2, sy + 2, 8, 8);
+    ctx.fillStyle = "#fffbe0";
+    ctx.fillRect(sx + 5, sy + 5, 2, 2);
+  }
+
+  function drawMapBackground(map, tick) {
+    ctx.imageSmoothingEnabled = false;
+
+    if (map.id === "meadow") {
+      ctx.fillStyle = "#1e2747";
+      ctx.fillRect(0, 0, 432, 320);
+      ctx.fillStyle = "#26345c";
+      ctx.fillRect(26, 32, 380, 258);
+
+      ctx.fillStyle = "#fff5d6";
+      ctx.fillRect(362, 40, 18, 18);
+      ctx.fillStyle = "#26345c";
+      ctx.fillRect(373, 38, 9, 11);
+
+      ctx.fillStyle = "#5c4d6e";
+      ctx.fillRect(48, 156, 356, 22);
+      ctx.fillStyle = "#796591";
+      ctx.fillRect(48, 161, 356, 12);
+
+      ctx.fillStyle = "#4d78b8";
+      ctx.fillRect(92, 214, 72, 46);
+      ctx.fillStyle = "#79b4eb";
+      ctx.fillRect(98, 220, 60, 34);
+
+      const flowers = [
+        [86, 102, "#f6a9c8"], [268, 92, "#b8a4f2"], [286, 224, "#9fe6c8"], [146, 82, "#ffe494"]
+      ];
+      for (const [fx, fy, fc] of flowers) {
+        ctx.fillStyle = "#62b58c";
+        ctx.fillRect(fx + 2, fy + 4, 2, 4);
+        ctx.fillStyle = fc;
+        ctx.fillRect(fx, fy, 6, 4);
+      }
+
+      drawPixelTree(64, 40, "meadow");
+      drawPixelTree(320, 42, "meadow");
+
+      ctx.fillStyle = "#6b483b";
+      ctx.fillRect(189, 130, 6, 9);
+      ctx.fillStyle = "#b88263";
+      ctx.fillRect(184, 122, 16, 9);
+
+      const unlocked = state.collectedStars.length >= 3;
+      ctx.fillStyle = unlocked ? "rgba(165, 235, 208, 0.36)" : "rgba(194, 178, 245, 0.16)";
+      ctx.fillRect(392, 146, 16, 48);
+
+    } else if (map.id === "forest") {
+      ctx.fillStyle = "#162238";
+      ctx.fillRect(0, 0, 432, 320);
+      ctx.fillStyle = "#1d304d";
+      ctx.fillRect(26, 32, 380, 258);
+
+      ctx.fillStyle = "#3a6ea5";
+      ctx.fillRect(204, 30, 22, 262);
+      ctx.fillStyle = "#68a8de";
+      ctx.fillRect(209, 30, 12, 262);
+
+      ctx.fillStyle = "#8c5e46";
+      ctx.fillRect(198, 146, 34, 40);
+      ctx.fillStyle = "#b37c5d";
+      for (let by = 148; by < 184; by += 6) {
+        ctx.fillRect(200, by, 30, 3);
+      }
+
+      const mush = [[74, 126], [156, 214], [276, 98], [354, 218]];
+      for (const [mx, my] of mush) {
+        const pulse = Math.round(Math.sin(tick * 0.07 + mx) * 1);
+        ctx.fillStyle = "#e6dcf0";
+        ctx.fillRect(mx + 3, my + 4, 4, 5);
+        ctx.fillStyle = "#9ad0fc";
+        ctx.fillRect(mx, my + pulse, 10, 5);
+      }
+
+      const mFound = state.foundForestObjs.includes("obj_mirror");
+      ctx.fillStyle = "#9e8ec4";
+      ctx.fillRect(111, 112, 14, 18);
+      ctx.fillStyle = mFound ? "#ffe494" : "#cceeff";
+      ctx.fillRect(113, 114, 10, 14);
+
+      const lFound = state.foundForestObjs.includes("obj_lantern");
+      ctx.fillStyle = "rgba(255, 224, 140, 0.25)";
+      ctx.fillRect(205, 146, 22, 22);
+      ctx.fillStyle = "#59445c";
+      ctx.fillRect(210, 152, 10, 12);
+      ctx.fillStyle = lFound ? "#a5ebd0" : "#ffe494";
+      ctx.fillRect(212, 154, 6, 8);
+
+      const fFound = state.foundForestObjs.includes("obj_flower");
+      ctx.fillStyle = "#5eb88a";
+      ctx.fillRect(335, 150, 3, 9);
+      ctx.fillStyle = fFound ? "#ffe494" : "#f6a9c8";
+      ctx.fillRect(332, 145, 9, 6);
+
+      drawPixelTree(84, 48, "forest");
+      drawPixelTree(304, 50, "forest");
+      drawPixelTree(308, 220, "forest");
+
+      const fUnlocked = state.foundForestObjs.length >= 3;
+      ctx.fillStyle = fUnlocked ? "rgba(165, 235, 208, 0.36)" : "rgba(194, 178, 245, 0.16)";
+      ctx.fillRect(392, 146, 16, 48);
+
+    } else if (map.id === "town") {
+      ctx.fillStyle = "#221e3d";
+      ctx.fillRect(0, 0, 432, 320);
+      ctx.fillStyle = "#2d2852";
+      ctx.fillRect(26, 32, 380, 258);
+
+      ctx.fillStyle = "#484073";
+      ctx.fillRect(30, 158, 372, 34);
+
+      ctx.fillStyle = "#f4b8d0";
+      ctx.fillRect(76, 52, 84, 20);
+      ctx.fillStyle = "#f7ead9";
+      ctx.fillRect(80, 72, 76, 38);
+      ctx.fillStyle = "#ffe494";
+      ctx.fillRect(90, 82, 16, 14);
+      ctx.fillRect(130, 82, 16, 14);
+
+      ctx.fillStyle = "#9ad0fc";
+      ctx.fillRect(186, 52, 84, 20);
+      ctx.fillStyle = "#ede3d5";
+      ctx.fillRect(190, 72, 76, 38);
+      ctx.fillStyle = "#ffe494";
+      ctx.fillRect(200, 82, 16, 14);
+      ctx.fillRect(240, 82, 16, 14);
+
+      ctx.fillStyle = "#3c6966";
+      ctx.fillRect(296, 54, 84, 54);
+      ctx.fillStyle = "#f6a9c8";
+      ctx.fillRect(308, 66, 8, 8);
+      ctx.fillRect(334, 78, 8, 8);
+      ctx.fillStyle = "#c2b2f5";
+      ctx.fillRect(356, 68, 8, 8);
+
+      ctx.fillStyle = "#8c5c46";
+      ctx.fillRect(154, 216, 46, 12);
+      ctx.fillStyle = "#b57d60";
+      ctx.fillRect(156, 218, 42, 5);
+
+      for (const lx of [120, 280]) {
+        ctx.fillStyle = "rgba(255, 228, 148, 0.22)";
+        ctx.fillRect(lx - 7, 124, 26, 26);
+        ctx.fillStyle = "#695d8a";
+        ctx.fillRect(lx + 4, 136, 4, 16);
+        ctx.fillStyle = "#ffe494";
+        ctx.fillRect(lx + 2, 130, 8, 7);
+      }
+
+      drawYuniSprite(ctx, 228, 132, "down", tick, 1);
+
+      ctx.fillStyle = "rgba(246, 169, 200, 0.36)";
+      ctx.fillRect(392, 152, 16, 46);
+
+    } else if (map.id === "room") {
+      ctx.fillStyle = "#1c1836";
+      ctx.fillRect(0, 0, 432, 320);
+      ctx.fillStyle = "#382c4a";
+      ctx.fillRect(26, 46, 380, 242);
+
+      ctx.fillStyle = "#574375";
+      ctx.fillRect(142, 178, 148, 70);
+      ctx.fillStyle = "#7a5ea3";
+      ctx.fillRect(150, 186, 132, 54);
+
+      ctx.fillStyle = "#9ad0fc";
+      ctx.fillRect(92, 14, 46, 34);
+      ctx.fillStyle = "#172042";
+      ctx.fillRect(96, 18, 38, 26);
+      ctx.fillStyle = "#fff5d6";
+      ctx.fillRect(118, 22, 8, 8);
+
+      ctx.fillStyle = "#7d5446";
+      ctx.fillRect(176, 126, 92, 34);
+      ctx.fillStyle = "#a3705c";
+      ctx.fillRect(180, 130, 84, 22);
+
+      ctx.fillStyle = "#62b58c";
+      ctx.fillRect(193, 136, 3, 7);
+      ctx.fillStyle = "#f6a9c8";
+      ctx.fillRect(190, 131, 9, 6);
+
+      ctx.fillStyle = state.letterOpened ? "#a5ebd0" : "#fff9ef";
+      ctx.fillRect(223, 132, 16, 11);
+      ctx.fillStyle = "#e08eb2";
+      ctx.fillRect(225, 134, 12, 4);
+
+      ctx.fillStyle = "rgba(165, 235, 208, 0.36)";
+      ctx.fillRect(386, 174, 18, 50);
+
+    } else if (map.id === "garden") {
+      ctx.fillStyle = "#2b294d";
+      ctx.fillRect(0, 0, 432, 320);
+      ctx.fillStyle = "#3c4369";
+      ctx.fillRect(26, 32, 380, 258);
+
+      ctx.fillStyle = "rgba(255, 198, 182, 0.16)";
+      ctx.fillRect(26, 32, 380, 68);
+
+      ctx.fillStyle = "#5989c4";
+      ctx.fillRect(246, 152, 80, 52);
+      ctx.fillStyle = "#8ec5f5";
+      ctx.fillRect(252, 158, 68, 40);
+
+      ctx.fillStyle = "#8c5c46";
+      ctx.fillRect(136, 118, 44, 14);
+      ctx.fillStyle = "#f4b8d0";
+      ctx.fillRect(140, 120, 36, 5);
+
+      const gFlowers = [
+        [92, 92, "#f6a9c8"], [206, 86, "#ffe494"], [352, 164, "#c2b2f5"], [104, 248, "#a5ebd0"]
+      ];
+      for (const [gx, gy, gc] of gFlowers) {
+        ctx.fillStyle = "#74c79c";
+        ctx.fillRect(gx + 2, gy + 4, 2, 4);
+        ctx.fillStyle = gc;
+        ctx.fillRect(gx, gy, 6, 4);
+      }
+
+      const cx = Math.round(state.cat.x);
+      const cy = Math.round(state.cat.y);
+      ctx.fillStyle = "#f7d6b5";
+      ctx.fillRect(cx - 5, cy - 6, 10, 7);
+      ctx.fillRect(cx - 5, cy - 9, 3, 3);
+      ctx.fillRect(cx + 2, cy - 9, 3, 3);
+      ctx.fillStyle = "#2b1f29";
+      ctx.fillRect(cx - 3, cy - 4, 1, 1);
+      ctx.fillRect(cx + 2, cy - 4, 1, 1);
+      ctx.fillStyle = "#e6b892";
+      ctx.fillRect(cx + 5, cy - 7 + Math.round(Math.sin(tick * 0.1) * 1), 4, 2);
+    }
+
+    for (const item of map.interactables) {
+      if (item.kind === "star") {
+        drawStarItem(item.x, item.y, state.collectedStars.includes(item.id), tick);
+      } else if (item.kind === "garden_star") {
+        drawStarItem(item.x, item.y, state.visitedTownItems.includes(item.id), tick);
+      }
+    }
+
+    const near = getNearestInteractable(map);
+    if (near && !isDialogueOpen() && !isAnyModalOpen()) {
+      ctx.fillStyle = "#ffe494";
+      const ix = Math.round(near.x - 3);
+      const iy = Math.round(near.y - 24 + Math.sin(tick * 0.12) * 2);
+      ctx.fillRect(ix, iy, 6, 6);
+    }
+  }
+
+  // =========================================================================
+  // 6. VIRTUAL JOYSTICK (4-DIRECTION SMOOTH TOUCH & DRAG + iPHONE SAFARI)
+  // =========================================================================
+  const joyCanvas = document.getElementById("joystick-canvas");
+  const joyCtx = joyCanvas.getContext("2d");
+  const joyZone = document.getElementById("joystick-zone");
+
+  const joystick = {
+    active: false,
+    pointerId: null,
+    nx: 0,
+    ny: 0,
+    knobX: 0,
+    knobY: 0,
+    maxRadius: 24
+  };
+
+  function resetJoystickState() {
+    joystick.active = false;
+    joystick.pointerId = null;
+    joystick.nx = 0;
+    joystick.ny = 0;
+    joystick.knobX = 0;
+    joystick.knobY = 0;
+    drawJoystick();
+  }
+
+  function updateJoystickFromClientPoint(clientX, clientY) {
+    const rect = joyZone.getBoundingClientRect();
+    const cx = rect.left + rect.width * 0.5;
+    const cy = rect.top + rect.height * 0.5;
+    const dx = clientX - cx;
+    const dy = clientY - cy;
+    const dist = Math.hypot(dx, dy);
+
+    if (dist < 6) {
+      joystick.nx = 0;
+      joystick.ny = 0;
+      joystick.knobX = 0;
+      joystick.knobY = 0;
+      return;
+    }
+
+    const clamped = Math.min(dist, joystick.maxRadius);
+    const angle = Math.atan2(dy, dx);
+    const ratio = clamped / joystick.maxRadius;
+
+    joystick.knobX = Math.cos(angle) * clamped;
+    joystick.knobY = Math.sin(angle) * clamped;
+
+    const rawX = Math.cos(angle) * ratio;
+    const rawY = Math.sin(angle) * ratio;
+    if (Math.abs(rawX) >= Math.abs(rawY)) {
+      joystick.nx = Math.sign(rawX) * Math.max(Math.abs(rawX), 0.75);
+      joystick.ny = 0;
+    } else {
+      joystick.nx = 0;
+      joystick.ny = Math.sign(rawY) * Math.max(Math.abs(rawY), 0.75);
+    }
+  }
+
+  function drawJoystick() {
+    joyCtx.imageSmoothingEnabled = false;
+    joyCtx.clearRect(0, 0, 84, 84);
+
+    joyCtx.fillStyle = "rgba(38, 32, 72, 0.88)";
+    joyCtx.fillRect(10, 10, 64, 64);
+    joyCtx.fillStyle = "#c2b2f5";
+    joyCtx.fillRect(16, 8, 52, 2);
+    joyCtx.fillRect(16, 74, 52, 2);
+    joyCtx.fillRect(8, 16, 2, 52);
+    joyCtx.fillRect(74, 16, 2, 52);
+
+    joyCtx.fillStyle = "rgba(194, 178, 245, 0.22)";
+    joyCtx.fillRect(22, 22, 40, 40);
+
+    joyCtx.fillStyle = "#ffe494";
+    joyCtx.fillRect(40, 11, 4, 5);
+    joyCtx.fillRect(40, 68, 4, 5);
+    joyCtx.fillRect(11, 40, 5, 4);
+    joyCtx.fillRect(68, 40, 5, 4);
+
+    const scale = 84 / 126;
+    const kx = Math.round(42 + joystick.knobX * scale);
+    const ky = Math.round(42 + joystick.knobY * scale);
+
+    joyCtx.fillStyle = "rgba(12, 10, 24, 0.5)";
+    joyCtx.fillRect(kx - 11, ky - 9, 22, 22);
+
+    joyCtx.fillStyle = joystick.active ? "#f6a9c8" : "#d8ccf7";
+    joyCtx.fillRect(kx - 11, ky - 11, 22, 22);
+    joyCtx.fillStyle = "#fffaf5";
+    joyCtx.fillRect(kx - 7, ky - 7, 8, 8);
+  }
+
+  joyZone.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    sound.init();
+    joystick.active = true;
+    joystick.pointerId = e.pointerId;
+    if (joyZone.setPointerCapture) {
+      try { joyZone.setPointerCapture(e.pointerId); } catch (err) {}
+    }
+    updateJoystickFromClientPoint(e.clientX, e.clientY);
+    drawJoystick();
+  });
+
+  joyZone.addEventListener("pointermove", (e) => {
+    if (!joystick.active || e.pointerId !== joystick.pointerId) return;
+    e.preventDefault();
+    updateJoystickFromClientPoint(e.clientX, e.clientY);
+    drawJoystick();
+  });
+
+  const endJoystick = (e) => {
+    if (!joystick.active) return;
+    if (e && e.pointerId !== undefined && e.pointerId !== joystick.pointerId) return;
+    resetJoystickState();
+  };
+
+  joyZone.addEventListener("pointerup", endJoystick);
+  joyZone.addEventListener("pointercancel", endJoystick);
+  window.addEventListener("pointerup", endJoystick);
+  window.addEventListener("pointercancel", endJoystick);
+
+  document.addEventListener("touchmove", (e) => {
+    if (!e.target.closest || !e.target.closest(".memory-input")) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  // =========================================================================
+  // 7. MOVEMENT, DIRECT OBJECT TAP, COLLISION & INTERACTION
+  // =========================================================================
+  const keysDown = new Set();
+
+  function getMoveVector() {
+    if (Math.hypot(joystick.nx, joystick.ny) > 0.12) {
+      return { dx: joystick.nx, dy: joystick.ny };
+    }
+    let dx = 0;
+    let dy = 0;
+    if (keysDown.has("ArrowUp") || keysDown.has("KeyW")) dy -= 1;
+    if (keysDown.has("ArrowDown") || keysDown.has("KeyS")) dy += 1;
+    if (keysDown.has("ArrowLeft") || keysDown.has("KeyA")) dx -= 1;
+    if (keysDown.has("ArrowRight") || keysDown.has("KeyD")) dx += 1;
+    if (dx !== 0 && dy !== 0) {
+      const inv = 1 / Math.SQRT2;
+      dx *= inv;
+      dy *= inv;
+    }
+    return { dx, dy };
+  }
+
+  function collidesAt(nx, ny, map) {
+    const left = nx - 5;
+    const right = nx + 5;
+    const top = ny - 6;
+    const bottom = ny + 2;
+
+    for (const r of map.solidRects) {
+      if (right > r.x && left < r.x + r.w && bottom > r.y && top < r.y + r.h) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function getNearestInteractable(map) {
+    let best = null;
+    let bestDist = 40;
+    for (const item of map.interactables) {
+      const cx = item.x + (item.w ? item.w * 0.5 : 0);
+      const cy = item.y + (item.h ? item.h * 0.5 : 0);
+      const dist = Math.hypot(state.player.x - cx, state.player.y - cy);
+      if (dist < bestDist) {
+        bestDist = dist;
+        best = item;
+      }
+    }
+    return best;
+  }
+
+  function triggerInteractable(item) {
+    if (!item) return;
+    sound.playInteract();
+
+    if (item.kind === "star") {
+      if (!state.collectedStars.includes(item.id)) {
+        state.collectedStars.push(item.id);
+        sound.playStar();
+        updateHUD();
+      }
+      openDialogue(item.speaker, item.text, item.portrait);
+    } else if (item.kind === "forest_obj") {
+      if (!state.foundForestObjs.includes(item.id)) {
+        state.foundForestObjs.push(item.id);
+        sound.playStar();
+        updateHUD();
+      }
+      openDialogue(item.speaker, item.text, item.portrait);
+    } else if (item.kind === "letter") {
+      state.letterOpened = true;
+      updateHUD();
+      openLetterScene();
+    } else if (item.kind === "final_message") {
+      openEndingOverlay();
+    } else if (item.kind === "portal") {
+      checkAutoPortals(maps[state.mapId], true);
+    } else {
+      if (!state.visitedTownItems.includes(item.id)) {
+        state.visitedTownItems.push(item.id);
+        updateHUD();
+      }
+      openDialogue(item.speaker, item.text, item.portrait);
+    }
+  }
+
+  canvas.addEventListener("pointerdown", (e) => {
+    sound.init();
+    if (isDialogueOpen() || isAnyModalOpen()) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const vx = ((e.clientX - rect.left) / rect.width) * canvas.width;
+    const vy = ((e.clientY - rect.top) / rect.height) * canvas.height;
+    const map = maps[state.mapId];
+
+    for (const item of map.interactables) {
+      const cx = item.x + (item.w ? item.w * 0.5 : 0);
+      const cy = item.y - 6 + (item.h ? item.h * 0.5 : 0);
+      if (Math.hypot(vx - cx, vy - cy) <= 24) {
+        const distToPlayer = Math.hypot(state.player.x - cx, state.player.y - cy);
+        if (distToPlayer <= 72 || item.kind === "star" || item.kind === "letter") {
+          triggerInteractable(item);
+          return;
+        } else {
+          showToast(`Dekati ${item.label} atau gerakkan Adam`);
+          return;
+        }
+      }
+    }
+  });
+
+  function checkAutoPortals(map, forceToast = false) {
+    for (const item of map.interactables) {
+      if (item.kind !== "portal") continue;
+      const inBox =
+        state.player.x >= item.x - 12 &&
+        state.player.x <= item.x + (item.w || 24) + 12 &&
+        state.player.y >= item.y - 16 &&
+        state.player.y <= item.y + (item.h || 32) + 16;
+
+      if (!inBox && !forceToast) continue;
+
+      if (item.requiresStars && state.collectedStars.length < item.requiresStars) {
+        if (forceToast || !state._lastBlockedPortal || Date.now() - state._lastBlockedPortal > 1800) {
+          state._lastBlockedPortal = Date.now();
+          showToast(`Kutip 3 bintang dahulu (${state.collectedStars.length}/3)`);
+        }
+        return;
+      }
+
+      if (item.requiresForestObjs && state.foundForestObjs.length < item.requiresForestObjs) {
+        if (forceToast || !state._lastBlockedPortal || Date.now() - state._lastBlockedPortal > 1800) {
+          state._lastBlockedPortal = Date.now();
+          showToast(`Periksa semua 3 objek hutan dahulu (${state.foundForestObjs.length}/3)`);
+        }
+        return;
+      }
+
+      if (inBox) {
+        transitionToMap(item.targetMap, item.targetPos);
+        return;
+      }
+    }
+  }
+
+  function transitionToMap(targetMapId, targetPos) {
+    if (!maps[targetMapId]) return;
+    resetJoystickState();
+    sound.playTransition();
+    state.mapId = targetMapId;
+    state.player.x = targetPos.x;
+    state.player.y = targetPos.y;
+    const nextMap = maps[targetMapId];
+    sound.setRainActive(!!nextMap.rain);
+    updateHUD();
+    showToast(`Memasuki ${nextMap.name}`);
+
+    if (targetMapId === "garden" && !state.endingShown) {
+      setTimeout(() => {
+        openEndingOverlay();
+      }, 450);
+    }
+  }
+
+  function handleInteract() {
+    sound.init();
+
+    if (document.getElementById("opening-overlay").classList.contains("active")) {
+      advanceOpening();
+      return;
+    }
+
+    if (document.getElementById("letter-overlay").classList.contains("active")) {
+      const envStage = document.getElementById("envelope-stage");
+      if (envStage.style.display !== "none") {
+        openEnvelopeAnimation();
+      } else {
+        finishLetterAnimation();
+      }
+      return;
+    }
+
+    if (isDialogueOpen()) {
+      advanceDialogue();
+      return;
+    }
+
+    if (isAnyModalOpen()) return;
+
+    const map = maps[state.mapId];
+    const target = getNearestInteractable(map);
+    if (!target) {
+      showToast("Dekati objek atau bintang untuk berinteraksi");
+      return;
+    }
+
+    triggerInteractable(target);
+  }
+
+  // =========================================================================
+  // 8. DIALOGUE TYPEWRITER, LETTER SCENE & MODALS
+  // =========================================================================
+  let dialogueState = {
+    active: false,
+    speaker: "",
+    fullText: "",
+    charIndex: 0,
+    timer: null
+  };
+
+  function isDialogueOpen() {
+    return dialogueState.active;
+  }
+
+  function isAnyModalOpen() {
+    return (
+      document.getElementById("opening-overlay").classList.contains("active") ||
+      document.getElementById("letter-overlay").classList.contains("active") ||
+      document.getElementById("modal-overlay").classList.contains("active") ||
+      document.getElementById("ending-overlay").classList.contains("active")
+    );
+  }
+
+  function closeAllOverlays() {
+    document.getElementById("opening-overlay").classList.remove("active");
+    document.getElementById("dialogue-overlay").classList.remove("active");
+    document.getElementById("letter-overlay").classList.remove("active");
+    document.getElementById("modal-overlay").classList.remove("active");
+    document.getElementById("ending-overlay").classList.remove("active");
+    dialogueState.active = false;
+    clearInterval(dialogueState.timer);
+  }
+
+  function openDialogue(speaker, text, showPortrait) {
+    resetJoystickState();
+    clearInterval(dialogueState.timer);
+    dialogueState.active = true;
+    dialogueState.speaker = speaker;
+    dialogueState.fullText = text;
+    dialogueState.charIndex = 0;
+
+    document.getElementById("dialogue-speaker").textContent = speaker;
+    document.getElementById("dialogue-text").textContent = "";
+    document.getElementById("dialogue-next-hint").textContent = "Sedang menaip...";
+
+    const pWrap = document.getElementById("dialogue-portrait-wrap");
+    if (showPortrait) {
+      pWrap.classList.add("visible");
+      drawYuniPortrait(document.getElementById("portrait-canvas"));
+    } else {
+      pWrap.classList.remove("visible");
+    }
+
+    document.getElementById("dialogue-overlay").classList.add("active");
+
+    dialogueState.timer = setInterval(() => {
+      dialogueState.charIndex++;
+      document.getElementById("dialogue-text").textContent =
+        dialogueState.fullText.slice(0, dialogueState.charIndex);
+      if (dialogueState.charIndex >= dialogueState.fullText.length) {
+        clearInterval(dialogueState.timer);
+        document.getElementById("dialogue-next-hint").textContent = "▼ Tutup / Teruskan";
+      }
+    }, 22);
+  }
+
+  function finishDialogueTyping() {
+    if (!dialogueState.active) return;
+    clearInterval(dialogueState.timer);
+    dialogueState.charIndex = dialogueState.fullText.length;
+    document.getElementById("dialogue-text").textContent = dialogueState.fullText;
+    document.getElementById("dialogue-next-hint").textContent = "▼ Tutup / Teruskan";
+  }
+
+  function advanceDialogue() {
+    if (!dialogueState.active) return;
+    if (dialogueState.charIndex < dialogueState.fullText.length) {
+      finishDialogueTyping();
+    } else {
+      clearInterval(dialogueState.timer);
+      dialogueState.active = false;
+      document.getElementById("dialogue-overlay").classList.remove("active");
+    }
+  }
+
+  function showOpeningOverlay() {
+    renderTutorialIcons();
+    state.openingIndex = 0;
+    document.getElementById("opening-line").textContent = OPENING_LINES[0];
+    document.getElementById("opening-overlay").classList.add("active");
+  }
+
+  function advanceOpening() {
+    if (state.openingIndex < OPENING_LINES.length - 1) {
+      state.openingIndex++;
+      document.getElementById("opening-line").textContent = OPENING_LINES[state.openingIndex];
+    } else {
+      startPlayingFromOpening();
+    }
+  }
+
+  function startPlayingFromOpening() {
+    state.openingDone = true;
+    document.getElementById("opening-overlay").classList.remove("active");
+    sound.init();
+    sound.playInteract();
+    updateHUD();
+  }
+
+  let letterTimer = null;
+  let letterCharIndex = 0;
+
+  function openLetterScene() {
+    resetJoystickState();
+    drawYuniPortrait(document.getElementById("letter-portrait-canvas"));
+    document.getElementById("envelope-stage").style.display = "block";
+    const paper = document.getElementById("letter-paper");
+    paper.classList.remove("visible");
+    paper.textContent = "";
+    document.getElementById("btn-letter-finish").style.display = "inline-block";
+    document.getElementById("btn-letter-garden").style.display = "none";
+    document.getElementById("letter-overlay").classList.add("active");
+  }
+
+  function openEnvelopeAnimation() {
+    sound.playTransition();
+    document.getElementById("envelope-stage").style.display = "none";
+    const paper = document.getElementById("letter-paper");
+    paper.classList.add("visible");
+    letterCharIndex = 0;
+    paper.textContent = "";
+
+    clearInterval(letterTimer);
+    letterTimer = setInterval(() => {
+      letterCharIndex += 2;
+      paper.textContent = LETTER_TEXT.slice(0, letterCharIndex);
+      if (letterCharIndex >= LETTER_TEXT.length) {
+        finishLetterAnimation();
+      }
+    }, 18);
+  }
+
+  function finishLetterAnimation() {
+    clearInterval(letterTimer);
+    const paper = document.getElementById("letter-paper");
+    if (!paper.classList.contains("visible")) {
+      openEnvelopeAnimation();
+    }
+    paper.textContent = LETTER_TEXT;
+    letterCharIndex = LETTER_TEXT.length;
+    document.getElementById("btn-letter-finish").style.display = "none";
+    document.getElementById("btn-letter-garden").style.display = "inline-block";
+  }
+
+  function closeLetterScene() {
+    clearInterval(letterTimer);
+    document.getElementById("letter-overlay").classList.remove("active");
+  }
+
+  function openEndingOverlay() {
+    resetJoystickState();
+    state.endingShown = true;
+    document.getElementById("ending-dialogue-box").textContent = FINAL_GARDEN_DIALOGUE;
+    document.getElementById("ending-overlay").classList.add("active");
+  }
+
+  function openBagModal() {
+    resetJoystickState();
+    const card = document.getElementById("modal-card-content");
+    const starItems = [
+      { id: "star_1", title: "Bintang I", text: "Saya tahu saya sedang bergurau, tetapi saya faham bahawa apa yang saya niatkan dan apa yang awak rasakan tidak semestinya sama." },
+      { id: "star_2", title: "Bintang II", text: "Saya sudah terbiasa bergurau begitu dengan orang lain. Tetapi saya sepatutnya faham bahawa setiap orang mempunyai batasan dan perasaan yang berbeza." },
+      { id: "star_3", title: "Bintang III", text: "Saya sepatutnya lebih berhati-hati dengan kata-kata saya. Saya minta maaf." }
+    ];
+
+    const forestItems = [
+      { id: "obj_mirror", title: "Cermin Itu", text: "Melihat niat sendiri sahaja tidak mencukupi. Saya perlu melihat kesan perbuatan saya juga." },
+      { id: "obj_lantern", title: "Lentera Itu", text: "Saya tidak mahu menjadikan rasa selesa atau sudah biasa sebagai alasan untuk kata-kata yang kurang cermat." },
+      { id: "obj_flower", title: "Bunga Itu", text: "Permohonan maaf paling bermakna apabila ia mengubah cara saya bertindak pada masa hadapan." }
+    ];
+
+    card.innerHTML = `
+      <div class="modal-header">
+        <span class="modal-title">KOLEKSI & REFLEKSI</span>
+        <button class="pixel-btn" id="btn-modal-close">TUTUP</button>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-label">Bintang Padang (${state.collectedStars.length}/3)</div>
+        <div class="item-chip-list">
+          ${starItems.map(s => `
+            <div class="item-chip">
+              <strong>${state.collectedStars.includes(s.id) ? "★ " + s.title : "☆ Bintang Belum Ditemui"}:</strong>
+              ${state.collectedStars.includes(s.id) ? escapeHtml(s.text) : "Terokai Padang Berbintang untuk mengutip bintang ini."}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-label">Objek Hutan Yang Tenang (${state.foundForestObjs.length}/3)</div>
+        <div class="item-chip-list">
+          ${forestItems.map(o => `
+            <div class="item-chip">
+              <strong>${state.foundForestObjs.includes(o.id) ? "✦ " + o.title : "◇ Objek Belum Diperiksa"}:</strong>
+              ${state.foundForestObjs.includes(o.id) ? escapeHtml(o.text) : "Cari dan periksa objek ini di Hutan Yang Tenang."}
+            </div>
+          `).join("")}
+        </div>
+      </div>
+
+      <div class="modal-section">
+        <div class="modal-label">Nota Refleksi Peribadi (Pilihan)</div>
+        <input type="text" class="memory-input" id="custom-memory-input" maxlength="160"
+          placeholder="Tulis nota refleksi peribadi jika mahu..." value="${escapeAttr(state.customMemory || "")}" />
+      </div>
+    `;
+
+    document.getElementById("modal-overlay").classList.add("active");
+    document.getElementById("btn-modal-close").onclick = () => {
+      const inp = document.getElementById("custom-memory-input");
+      if (inp) state.customMemory = inp.value;
+      document.getElementById("modal-overlay").classList.remove("active");
+    };
+  }
+
+  function openPauseModal() {
+    resetJoystickState();
+    const card = document.getElementById("modal-card-content");
+    card.innerHTML = `
+      <div class="modal-header">
+        <span class="modal-title">MENU PERMAINAN</span>
+        <button class="pixel-btn" id="btn-modal-close">SAMBUNG</button>
+      </div>
+      <div class="modal-section">
+        <div class="modal-label">Status Perjalanan</div>
+        <div class="item-chip">
+          Lokasi Semasa: <strong>${escapeHtml(maps[state.mapId].name)}</strong><br/>
+          Bintang Dikutip: <strong>${state.collectedStars.length} / 3</strong><br/>
+          Refleksi Hutan: <strong>${state.foundForestObjs.length} / 3</strong><br/>
+          Surat Dibaca: <strong>${state.letterOpened ? "Sudah" : "Belum"}</strong>
+        </div>
+      </div>
+      <div class="opening-btns">
+        <button class="pixel-btn" id="btn-menu-save">SIMPAN PROGRES</button>
+        <button class="pixel-btn" id="btn-menu-sound">${sound.enabled ? "MATIKAN BUNYI" : "HIDUPKAN BUNYI"}</button>
+        <button class="pixel-btn" id="btn-menu-restart">MULA SEMULA</button>
+      </div>
+    `;
+
+    document.getElementById("modal-overlay").classList.add("active");
+    document.getElementById("btn-modal-close").onclick = () => {
+      document.getElementById("modal-overlay").classList.remove("active");
+    };
+    document.getElementById("btn-menu-save").onclick = () => {
+      saveGame();
+    };
+    document.getElementById("btn-menu-sound").onclick = () => {
+      sound.setEnabled(!sound.enabled);
+      openPauseModal();
+    };
+    document.getElementById("btn-menu-restart").onclick = () => {
+      restartGame();
+    };
+  }
+
+  // =========================================================================
+  // 9. HUD & UTILITY HELPERS
+  // =========================================================================
+  function updateHUD() {
+    const map = maps[state.mapId];
+    document.getElementById("quest-map-label").textContent = map.name;
+    document.getElementById("hud-stars").textContent = `★ ${state.collectedStars.length}/3`;
+
+    let objText = "";
+    let progText = "";
+    let stepNum = 1;
+
+    if (state.mapId === "meadow") {
+      stepNum = 1;
+      objText = state.collectedStars.length >= 3
+        ? "Jalan ke kanan ikut laluan menuju Hutan Yang Tenang"
+        : "Kutip 3 bintang di sepanjang padang";
+      progText = `Langkah ${stepNum}/5 • Bintang: ${state.collectedStars.length}/3`;
+    } else if (state.mapId === "forest") {
+      stepNum = 2;
+      objText = state.foundForestObjs.length >= 3
+        ? "Jalan ke kanan untuk ke Pekan Kecil"
+        : "Periksa 3 objek (Cermin, Lentera, Bunga)";
+      progText = `Langkah ${stepNum}/5 • Objek: ${state.foundForestObjs.length}/3`;
+    } else if (state.mapId === "town") {
+      stepNum = 3;
+      objText = "Singgah di sekitar pekan & jalan ke kanan ke Bilik Tenang";
+      progText = `Langkah ${stepNum}/5 • Dilawati: ${state.visitedTownItems.length}`;
+    } else if (state.mapId === "room") {
+      stepNum = 4;
+      objText = "Buka surat di meja, kemudian keluar ke kanan";
+      progText = `Langkah ${stepNum}/5 • Surat: ${state.letterOpened ? "Dibuka" : "Tertutup"}`;
+    } else if (state.mapId === "garden") {
+      stepNum = 5;
+      objText = "Berehat dan berjalan bebas di taman";
+      progText = `Langkah ${stepNum}/5 • Perjalanan Selesai`;
+    }
+
+    document.getElementById("quest-objective").textContent = objText;
+    document.getElementById("quest-progress").textContent = progText;
+  }
+
+  function updateSoundButtonUI() {
+    const btn = document.getElementById("btn-sound");
+    if (btn) btn.textContent = sound.enabled ? "♪ HIDUP" : "♪ MATI";
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const el = document.getElementById("toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      el.classList.remove("show");
+    }, 2200);
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function escapeAttr(str) {
+    return escapeHtml(str).replace(/'/g, "&#39;");
+  }
+
+  // =========================================================================
+  // 10. EVENT BINDINGS
+  // =========================================================================
+  window.addEventListener("keydown", (e) => {
+    sound.init();
+    if (["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "Space"].includes(e.code)) {
+      e.preventDefault();
+    }
+
+    if (e.code === "Escape") {
+      if (document.getElementById("modal-overlay").classList.contains("active")) {
+        document.getElementById("modal-overlay").classList.remove("active");
+      } else if (!isAnyModalOpen() && !isDialogueOpen()) {
+        openPauseModal();
+      }
+      return;
+    }
+
+    if (e.code === "KeyE" || e.code === "Space" || e.code === "Enter") {
+      if (!e.repeat) handleInteract();
+      return;
+    }
+
+    keysDown.add(e.code);
+  });
+
+  window.addEventListener("keyup", (e) => {
+    keysDown.delete(e.code);
+  });
+
+  const interactBtn = document.getElementById("btn-interact");
+  interactBtn.addEventListener("pointerdown", (e) => {
+    e.preventDefault();
+    interactBtn.classList.add("pressed");
+    handleInteract();
+  });
+  interactBtn.addEventListener("pointerup", () => interactBtn.classList.remove("pressed"));
+  interactBtn.addEventListener("pointercancel", () => interactBtn.classList.remove("pressed"));
+  interactBtn.addEventListener("pointerleave", () => interactBtn.classList.remove("pressed"));
+
+  document.getElementById("btn-next-opening").addEventListener("click", advanceOpening);
+  document.getElementById("btn-skip-tutorial").addEventListener("click", startPlayingFromOpening);
+  document.getElementById("btn-start-game").addEventListener("click", startPlayingFromOpening);
+  document.getElementById("dialogue-panel").addEventListener("click", advanceDialogue);
+  document.getElementById("skip-anim-btn").addEventListener("click", (e) => {
+    e.stopPropagation();
+    finishDialogueTyping();
+  });
+
+  document.getElementById("open-envelope-btn").addEventListener("click", openEnvelopeAnimation);
+  document.getElementById("letter-paper").addEventListener("click", finishLetterAnimation);
+  document.getElementById("btn-letter-finish").addEventListener("click", finishLetterAnimation);
+  document.getElementById("btn-letter-close").addEventListener("click", closeLetterScene);
+  document.getElementById("btn-letter-garden").addEventListener("click", () => {
+    closeLetterScene();
+    transitionToMap("garden", { x: 52, y: 176 });
+  });
+
+  document.getElementById("btn-bag").addEventListener("click", openBagModal);
+  document.getElementById("btn-pause").addEventListener("click", openPauseModal);
+  document.getElementById("btn-sound").addEventListener("click", () => {
+    sound.setEnabled(!sound.enabled);
+  });
+
+  document.getElementById("btn-ending-explore").addEventListener("click", () => {
+    document.getElementById("ending-overlay").classList.remove("active");
+    showToast("Selamat berjalan santai di taman");
+  });
+  document.getElementById("btn-ending-restart").addEventListener("click", restartGame);
+
+  // =========================================================================
+  // 11. MAIN GAME LOOP & INITIALIZATION
+  // =========================================================================
+  let tick = 0;
+  const MOVE_SPEED = 1.25;
+
+  function update() {
+    tick++;
+    const map = maps[state.mapId];
+
+    if (map.id === "garden") {
+      state.cat.timer++;
+      if (state.cat.timer % 140 === 0) {
+        const angle = Math.random() * Math.PI * 2;
+        state.cat.vx = Math.cos(angle) * 0.2;
+        state.cat.vy = Math.sin(angle) * 0.16;
+      }
+      const ncx = state.cat.x + state.cat.vx;
+      const ncy = state.cat.y + state.cat.vy;
+      if (ncx > 96 && ncx < 372 && !collidesAt(ncx, state.cat.y, map)) {
+        state.cat.x = ncx;
+      } else {
+        state.cat.vx *= -1;
+      }
+      if (ncy > 120 && ncy < 265 && !collidesAt(state.cat.x, ncy, map)) {
+        state.cat.y = ncy;
+      } else {
+        state.cat.vy *= -1;
+      }
+    }
+
+    if (!isDialogueOpen() && !isAnyModalOpen()) {
+      const { dx, dy } = getMoveVector();
+      if (dx !== 0 || dy !== 0) {
+        if (Math.abs(dx) > Math.abs(dy)) {
+          state.player.dir = dx < 0 ? "left" : "right";
+        } else {
+          state.player.dir = dy < 0 ? "up" : "down";
+        }
+
+        const stepX = dx * MOVE_SPEED;
+        const stepY = dy * MOVE_SPEED;
+        let moved = false;
+
+        if (!collidesAt(state.player.x + stepX, state.player.y, map)) {
+          state.player.x += stepX;
+          moved = true;
+        }
+        if (!collidesAt(state.player.x, state.player.y + stepY, map)) {
+          state.player.y += stepY;
+          moved = true;
+        }
+
+        if (moved) {
+          state.player.stepDist += MOVE_SPEED;
+          if (state.player.stepDist >= 11) {
+            state.player.stepDist = 0;
+            state.player.walkFrame = (state.player.walkFrame + 1) % 4;
+            if (state.player.walkFrame % 2 === 1) {
+              sound.playStep();
+            }
+          }
+          checkAutoPortals(map, false);
+        }
+      } else {
+        state.player.walkFrame = 0;
+      }
+    }
+  }
+
+  function render() {
+    const map = maps[state.mapId];
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+    drawMapBackground(map, tick);
+
+    if (map.id === "town") {
+      const npcY = 132;
+      if (state.player.y < npcY) {
+        drawAdamSprite(ctx, state.player.x, state.player.y, state.player.dir, state.player.walkFrame, 1);
+        drawYuniSprite(ctx, 228, npcY, "down", tick, 1);
+      } else {
+        drawYuniSprite(ctx, 228, npcY, "down", tick, 1);
+        drawAdamSprite(ctx, state.player.x, state.player.y, state.player.dir, state.player.walkFrame, 1);
+      }
+    } else {
+      drawAdamSprite(ctx, state.player.x, state.player.y, state.player.dir, state.player.walkFrame, 1);
+    }
+
+    updateAndDrawParticles(ctx, map, tick);
+  }
+
+  function loop() {
+    update();
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  const hadSave = loadGame();
+  tryLoadOptionalExternalAssets();
+  renderPortraits();
+  renderTutorialIcons();
+  drawJoystick();
+  updateHUD();
+  updateSoundButtonUI();
+
+  if (!state.openingDone) {
+    showOpeningOverlay();
+  } else if (hadSave) {
+    showToast("Perjalanan tersimpan disambung semula");
+  }
+
+  sound.setRainActive(!!maps[state.mapId].rain);
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
